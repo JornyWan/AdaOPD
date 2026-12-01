@@ -43,20 +43,20 @@
     <p class="lead">AdaOPD measures the style gap between teacher and student to balance supervised training with on-policy distillation and curb repetition.</p>
 
     <p class="authors">
-      <span><a href="https://jornywan.github.io/">Cheng Wan</a><sup>1,2,*</sup></span>
-      <span>Chenjun Li<sup>1,2,*</sup></span>
-      <span>Haomiao Chen<sup>1,3</sup></span>
-      <span>Rachit Saluja<sup>1,3</sup></span>
-      <span>Fengbei Liu<sup>1,3</sup></span>
-      <span>Johannes C. Paetzold<sup>1,2</sup></span>
-      <span><a href="https://mini-cornell.github.io/">Qingyu Zhao</a><sup>1,2</sup></span>
+      <span><a href="https://jornywan.github.io/">Cheng Wan</a><sup>*</sup></span>
+      <span>Chenjun Li<sup>*</sup></span>
+      <span>Haomiao Chen</span>
+      <span>Rachit Saluja</span>
+      <span>Fengbei Liu</span>
+      <span>Johannes C. Paetzold</span>
+      <span><a href="https://mini-cornell.github.io/">Qingyu Zhao</a></span>
     </p>
     <p class="affiliations">
-      <span><sup>1</sup>Cornell University</span>
-      <span><sup>2</sup>Weill Cornell Medicine</span>
-      <span><sup>3</sup>Cornell Tech</span>
-      <span><sup>*</sup>Equal contribution</span>
+      <span>Cornell University</span>
+      <span>Weill Cornell Medicine</span>
+      <span>Cornell Tech</span>
     </p>
+    <p class="contribution"><sup>*</sup> Equal contribution</p>
 
     <div class="actions">
       <a class="button primary" href="#results">View results</a>
@@ -142,18 +142,43 @@
       <div class="card blend" id="weight-demo">
         <div class="blend-text">
           <p class="kicker">Trade-off weight</p>
-          <p class="formula">L = (1 &minus; &mu;) <span class="opd">L<sub>OPD</sub></span> + &mu; <span class="sft">L<sub>SFT</sub></span></p>
-          <p class="formula second">&mu; = clip<span class="paren">(</span> (g&#772; &minus; &tau;) / max(g&#772;<sub>0</sub> &minus; &tau;, 1), 0, 1 <span class="paren">)</span></p>
-          <p class="note">g&#772; is the measured gap and &tau; is the tolerance. Once the gap is within &tau;, training uses OPD alone.</p>
+          <div class="equations">
+            <math class="formula" display="block">
+              <mi>L</mi><mo>=</mo>
+              <mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>μ</mi><mo>)</mo></mrow>
+              <mo>&#x2062;</mo><msub class="opd"><mi>L</mi><mtext>OPD</mtext></msub>
+              <mo>+</mo><mi>μ</mi><mo>&#x2062;</mo><msub class="sft"><mi>L</mi><mtext>SFT</mtext></msub>
+            </math>
+            <math class="formula" display="block">
+              <mi>μ</mi><mo>=</mo><mi>clip</mi><mo>&#x2061;</mo>
+              <mrow>
+                <mo>(</mo>
+                <mfrac>
+                  <mrow><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mo>−</mo><mi>τ</mi></mrow>
+                  <mrow>
+                    <mi>max</mi><mo>&#x2061;</mo><mo>(</mo>
+                    <msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mn>0</mn></msub>
+                    <mo>−</mo><mi>τ</mi><mo>,</mo><mn>1</mn><mo>)</mo>
+                  </mrow>
+                </mfrac>
+                <mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>)</mo>
+              </mrow>
+            </math>
+          </div>
+          <p class="note">
+            <math><mover accent="true"><mi>g</mi><mo>¯</mo></mover></math> is the measured gap,
+            <math><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mn>0</mn></msub></math> is the initial gap,
+            and <math><mi>τ</mi></math> is the tolerance. Within the tolerance, training uses OPD alone.
+          </p>
         </div>
 
         <div class="blend-demo">
           <div class="readout">
             <p><span>Measured gap</span><b id="gap-value">3.00</b> nats</p>
-            <p><span>Weight on SFT</span>&mu; = <b id="mu-value">1.00</b></p>
+            <p><span>Weight on SFT</span><math><mi>μ</mi><mo>=</mo></math> <b id="mu-value">1.00</b></p>
           </div>
           <div class="ramp-box">
-            <span>&mu; = 1</span>
+            <span><math><mi>μ</mi><mo>=</mo><mn>1</mn></math></span>
             <svg class="ramp" viewBox="0 0 400 136" role="img" aria-label="The trade-off weight is zero up to the tolerance, rises linearly to one at the initial gap, and stays at one above it.">
               <line class="guide" x1="12" y1="24" x2="388" y2="24"/>
               <polygon class="area" points="106,124 294,24 388,24 388,124"/>
@@ -167,9 +192,9 @@
           </div>
           <div class="axis-labels" aria-hidden="true">
             <span style="left: 3%">0</span>
-            <span style="left: 26.5%">&tau; = 1</span>
+            <span style="left: 26.5%"><math><mi>τ</mi><mo>=</mo><mn>1</mn></math></span>
             <span style="left: 50%">2</span>
-            <span style="left: 73.5%">g&#772;<sub>0</sub> = 3</span>
+            <span style="left: 73.5%"><math><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mn>0</mn></msub><mo>=</mo><mn>3</mn></math></span>
             <span style="left: 97%">4</span>
           </div>
 
@@ -184,7 +209,7 @@
               <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4l7-4.2z"/></svg>
               <span>Play example</span>
             </button>
-            <span id="demo-description">Illustrative example with &tau; = 1 nat and an initial gap of 3 nats.</span>
+            <span id="demo-description">Illustrative example with a tolerance of 1 nat and an initial gap of 3 nats.</span>
           </div>
         </div>
       </div>
@@ -282,7 +307,7 @@
           <p>Adds report generation to a VQA-trained student. Under OPD, every test report hits the length limit.</p>
         </div>
         <div class="card setting">
-          <p class="number">&mu; = 0</p>
+          <p class="number"><math><mi>μ</mi><mo>=</mo><mn>0</mn></math></p>
           <h3>A close teacher</h3>
           <p>When the gap is already within the tolerance, AdaOPD trains exactly as OPD.</p>
         </div>

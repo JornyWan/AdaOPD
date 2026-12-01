@@ -255,15 +255,18 @@ input:focus-visible {
 }
 
 .authors a {
-  text-decoration-color: #8399aa;
+  text-decoration: none;
+}
+
+.authors a:hover,
+.authors a:focus-visible {
+  color: var(--blue);
+  text-decoration: underline;
   text-underline-offset: 0.18em;
 }
 
-.authors a:hover {
-  color: var(--blue);
-}
-
-sup {
+.authors sup,
+.contribution sup {
   margin-left: 1px;
   color: var(--muted);
   font-size: 0.66em;
@@ -271,14 +274,23 @@ sup {
 }
 
 .affiliations {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.2em;
   margin: 8px 0 0;
   color: var(--muted);
   font-size: 14px;
 }
 
 .affiliations span {
-  margin: 0 0.6em;
   white-space: nowrap;
+}
+
+.contribution {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .actions {
@@ -641,33 +653,26 @@ h2 em {
   margin-bottom: 24px;
 }
 
-.formula {
-  margin: 0;
+.equations {
+  container-type: inline-size;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding-block: 16px;
+  border-block: 1px solid var(--line);
   color: var(--ink);
-  font-size: clamp(20px, 2.2vw, 26px);
-  font-weight: 500;
-  letter-spacing: -0.015em;
 }
 
-.formula sub {
-  font-size: 0.6em;
-  letter-spacing: 0;
+.formula {
+  font-size: clamp(16px, 7.2cqi, 27px);
 }
 
 .formula .opd {
-  color: var(--orange);
+  color: #aa4900;
 }
 
 .formula .sft {
   color: var(--blue);
-}
-
-.formula.second {
-  margin-top: 14px;
-  color: var(--text);
-  font-size: clamp(15px, 1.5vw, 17px);
-  font-weight: 450;
-  letter-spacing: 0;
 }
 
 .blend .note {
@@ -822,10 +827,6 @@ h2 em {
   position: absolute;
   white-space: nowrap;
   transform: translateX(-50%);
-}
-
-.axis-labels sub {
-  font-size: 0.7em;
 }
 
 .mix-labels {
@@ -1095,6 +1096,11 @@ h2 em {
   letter-spacing: -0.045em;
 }
 
+.setting .number math {
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
 .setting h3 {
   margin: 20px 0 0;
   color: var(--ink);
@@ -1307,6 +1313,10 @@ footer {
 }
 
 @media (max-width: 360px) {
+  .blend {
+    padding-inline: 18px;
+  }
+
   .nav-row {
     padding-inline: 12px;
   }

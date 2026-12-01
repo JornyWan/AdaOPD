@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AdaOPD | On-Policy Distillation for Medical VLMs</title>
+  <meta name="description" content="AdaOPD measures the language-style gap between a specialist teacher and its student to adapt on-policy distillation for chest X-ray report generation.">
+  <link rel="canonical" href="https://jornywan.github.io/AdaOPD/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jornywan.github.io/AdaOPD/">
+  <meta property="og:title" content="AdaOPD | On-Policy Distillation for Medical VLMs">
+  <meta property="og:description" content="Measure the language-style gap to adapt on-policy distillation for chest X-ray report generation.">
+  <meta property="og:image" content="https://jornywan.github.io/AdaOPD/assets/fig/gap.png">
+  <meta property="og:image:width" content="1300">
+  <meta property="og:image:height" content="654">
+  <meta property="og:image:alt" content="Language-style gap for the report teacher and the OPD penalty as student text repeats.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body id="top">
+
+<a class="skip-link" href="#problem">Skip to content</a>
+<nav class="nav" aria-label="Page sections">
+  <div class="wrap nav-row">
+    <a class="brand" href="#top"><span>Ada</span>OPD</a>
+    <div class="nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#citation">Citation</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1><span class="wordmark"><span>Ada</span>OPD</span>
+      <span class="title">Mitigating Language-Style Gap in On-Policy Distillation for Medical VLM Post-Training</span>
+    </h1>
+
+    <p class="lead">AdaOPD measures the style gap between teacher and student to balance supervised training with on-policy distillation and curb repetition.</p>
+
+    <p class="authors">
+      <span><a href="https://jornywan.github.io/">Cheng Wan</a><sup>1,2,*</sup></span>
+      <span>Chenjun Li<sup>1,2,*</sup></span>
+      <span>Haomiao Chen<sup>1,3</sup></span>
+      <span>Rachit Saluja<sup>1,3</sup></span>
+      <span>Fengbei Liu<sup>1,3</sup></span>
+      <span>Johannes C. Paetzold<sup>1,2</sup></span>
+      <span><a href="https://mini-cornell.github.io/">Qingyu Zhao</a><sup>1,2</sup></span>
+    </p>
+    <p class="affiliations">
+      <span><sup>1</sup>Cornell University</span>
+      <span><sup>2</sup>Weill Cornell Medicine</span>
+      <span><sup>3</sup>Cornell Tech</span>
+      <span><sup>*</sup>Equal contribution</span>
+    </p>
+
+    <div class="actions">
+      <a class="button primary" href="#results">View results</a>
+      <a class="button" href="#weight-demo">Explore the method</a>
+    </div>
+
+    <figure class="card figure teaser">
+      <div class="figure-panels teaser-panels">
+        <div class="figure-panel teaser-example"><img src="assets/fig/teaser.png" width="2200" height="568" alt="Student report for a public IU X-ray study. Per-token penalties are shaded and repeated phrases are underlined."></div>
+        <div class="figure-panel teaser-comparison"><img src="assets/fig/teaser.png" width="2200" height="568" alt="Offline distillation covers teacher modes, standard OPD settles into a repetition loop, and AdaOPD shifts from covering to seeking as the language-style gap closes."></div>
+      </div>
+      <figcaption><span>Under standard OPD, repeated phrases (underlined) draw little penalty, allowing a repetition loop to persist.</span>
+        <a href="assets/fig/teaser.png">View full figure</a></figcaption>
+    </figure>
+
+    <div class="stats">
+      <div class="stat warm">
+        <p class="number">3.05<small>nats</small></p>
+        <p class="stat-label">Language-style gap per token for the report teacher</p>
+      </div>
+      <div class="stat">
+        <p class="number">+1<small>pass</small></p>
+        <p class="stat-label">Extra image-free teacher pass per rollout</p>
+      </div>
+      <div class="stat">
+        <p class="number">0.931</p>
+        <p class="stat-label">1/RadCliQ on MIMIC-CXR, up from 0.726 with standard OPD</p>
+      </div>
+    </div>
+
+    <details class="abstract">
+      <summary>Abstract</summary>
+      <p>Distilling specialist medical vision-language models (VLMs) offers a way to transfer skills such as radiology report generation and visual question answering (VQA) into a single compact model. On-policy distillation (OPD) gives the student token-level feedback on the student&rsquo;s own responses. For a specialist teacher, this feedback mixes the effect of visual evidence with a mismatch in the writing style between the student and teacher. When distilling a radiology report generator into a small general-purpose VLM, standard OPD collapses into repetition within a few steps and produces lower-quality reports than offline distillation. A student may describe the same finding using terminology or phrasing that the specialist assigns low probability to. To measure how much the teacher&rsquo;s feedback depends on the image, we score the same student-generated tokens with and without the image. The change in the teacher&rsquo;s score measures the image&rsquo;s contribution, while the difference that remains under image-free teacher scoring defines the <i>language-style gap</i>. For the report teacher this distance is 3.05 nats per token and dominates the signal. With such a gap, repeating earlier text results in smaller penalties, and the OPD loss falls even when the report degenerates. We propose <b>AdaOPD</b>, which adaptively weights OPD and supervised fine-tuning (SFT) on teacher outputs. One additional image-free teacher pass estimates the language-style gap on student rollouts. AdaOPD gives supervised training on teacher-generated reports more weight when the gap is large and shifts weight toward OPD as the gap narrows. On chest X-ray report generation, AdaOPD achieves the best 1/RadCliQ on MIMIC-CXR and IU X-ray among evaluated methods, including standard OPD, GKD, offline distillation, and fixed-schedule mixtures. In joint training for radiology report generation and VQA, AdaOPD uses only the report teacher&rsquo;s outputs for SFT and achieves the highest report score among evaluated methods while preserving VQA accuracy. It also adds report generation capability to a VQA-trained student in a setting where standard OPD collapses.</p>
+    </details>
+  </div>
+</header>
+
+<main>
+
+  <section id="problem">
+    <div class="wrap split">
+      <div>
+        <p class="kicker">The problem</p>
+        <h2>The teacher&rsquo;s feedback is <em>mostly about style.</em></h2>
+        <p class="lede">Scoring the same student tokens <b>with and without the image</b> separates visual evidence from the language-style gap.</p>
+        <ul class="points">
+          <li class="warm">The gap is <b>3.05 nats per token</b> for the report specialist and 0.79 for its general-purpose base.</li>
+          <li class="warm"><b>Repeated text is barely penalized</b>, so the OPD loss falls while the report degenerates.</li>
+        </ul>
+      </div>
+      <figure class="card figure">
+        <img src="assets/fig/gap.png" width="1300" height="654" loading="lazy" alt="Left: the language gap is 3.05 nats per fresh token for the medical teacher and 0.79 for its general-purpose base; visual evidence is small for both. Right: the OPD advantage of a token approaches zero as the 4-gram it completes has occurred more often.">
+        <figcaption><a href="assets/fig/gap.png">View full figure</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="method" class="band">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="kicker">Method</p>
+          <h2>Measure the gap, <em>then weight by it.</em></h2>
+        </div>
+        <p class="lede">AdaOPD gives SFT on teacher outputs more weight <b>while the gap is large</b> and shifts toward OPD <b>as it narrows</b>.</p>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <h3>Roll out</h3>
+          <p>The student writes its own report for the image.</p>
+        </li>
+        <li>
+          <h3>Probe</h3>
+          <p>The teacher scores the same tokens once more, without the image. What remains is the gap.</p>
+        </li>
+        <li>
+          <h3>Blend</h3>
+          <p>The gap sets the trade-off weight between SFT on teacher outputs and OPD.</p>
+        </li>
+      </ol>
+
+      <div class="card blend" id="weight-demo">
+        <div class="blend-text">
+          <p class="kicker">Trade-off weight</p>
+          <p class="formula">L = (1 &minus; &mu;) <span class="opd">L<sub>OPD</sub></span> + &mu; <span class="sft">L<sub>SFT</sub></span></p>
+          <p class="formula second">&mu; = clip<span class="paren">(</span> (g&#772; &minus; &tau;) / max(g&#772;<sub>0</sub> &minus; &tau;, 1), 0, 1 <span class="paren">)</span></p>
+          <p class="note">g&#772; is the measured gap and &tau; is the tolerance. Once the gap is within &tau;, training uses OPD alone.</p>
+        </div>
+
+        <div class="blend-demo">
+          <div class="readout">
+            <p><span>Measured gap</span><b id="gap-value">3.00</b> nats</p>
+            <p><span>Weight on SFT</span>&mu; = <b id="mu-value">1.00</b></p>
+          </div>
+          <div class="ramp-box">
+            <span>&mu; = 1</span>
+            <svg class="ramp" viewBox="0 0 400 136" role="img" aria-label="The trade-off weight is zero up to the tolerance, rises linearly to one at the initial gap, and stays at one above it.">
+              <line class="guide" x1="12" y1="24" x2="388" y2="24"/>
+              <polygon class="area" points="106,124 294,24 388,24 388,124"/>
+              <line class="axis" x1="12" y1="124" x2="388" y2="124"/>
+              <path class="ticks" d="M12 124v5M106 124v5M200 124v5M294 124v5M388 124v5"/>
+              <polyline class="curve" points="12,124 106,124 294,24 388,24"/>
+              <line class="drop" id="ramp-drop" x1="294" y1="24" x2="294" y2="124"/>
+              <circle class="marker" id="ramp-marker" cx="294" cy="24" r="6"/>
+            </svg>
+            <input class="gap-slider" id="gap" type="range" min="0" max="4" step="0.05" value="3" aria-label="Language-style gap in nats" aria-describedby="demo-description" disabled>
+          </div>
+          <div class="axis-labels" aria-hidden="true">
+            <span style="left: 3%">0</span>
+            <span style="left: 26.5%">&tau; = 1</span>
+            <span style="left: 50%">2</span>
+            <span style="left: 73.5%">g&#772;<sub>0</sub> = 3</span>
+            <span style="left: 97%">4</span>
+          </div>
+
+          <div class="mix-labels">
+            <span><i class="sft"></i>SFT on teacher outputs <b id="sft-share">100%</b></span>
+            <span>OPD <b id="opd-share">0%</b><i class="opd"></i></span>
+          </div>
+          <div class="mix" id="mix" style="--mu: 1"><i class="sft"></i><i class="opd"></i></div>
+
+          <div class="demo-foot">
+            <button class="play" id="play" type="button" hidden>
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4l7-4.2z"/></svg>
+              <span>Play example</span>
+            </button>
+            <span id="demo-description">Illustrative example with &tau; = 1 nat and an initial gap of 3 nats.</span>
+          </div>
+        </div>
+      </div>
+
+      <figure class="card figure">
+        <div class="figure-panels method-panels">
+          <div class="figure-panel method-opd"><img src="assets/fig/method.png" width="2200" height="515" loading="lazy" alt="Standard OPD uses a fixed trade-off weight of zero."></div>
+          <div class="figure-panel method-adaopd"><img src="assets/fig/method.png" width="2200" height="515" loading="lazy" alt="AdaOPD also scores the rollout with an image-free teacher and uses the measured style gap to weight supervised training on teacher outputs."></div>
+        </div>
+        <figcaption><span>AdaOPD uses the same student rollout for both teacher passes.</span>
+          <a href="assets/fig/method.png">View full figure</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="kicker">Results</p>
+          <h2>Less repetition, <em>higher report scores.</em></h2>
+        </div>
+        <p class="lede">On chest X-ray report generation, AdaOPD has the <b>best 1/RadCliQ on MIMIC-CXR and IU X-ray</b> among eight methods.</p>
+      </div>
+
+      <div class="card chart">
+        <div class="chart-head">
+          <div>
+            <h3>Chest X-ray report generation</h3>
+            <p>1/RadCliQ, higher is better. Mean of three seeds.</p>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Test set" hidden>
+            <button role="tab" id="tab-mimic" aria-controls="panel-mimic" aria-selected="true" type="button">MIMIC-CXR</button>
+            <button role="tab" id="tab-iu" aria-controls="panel-iu" aria-selected="false" type="button" tabindex="-1">IU X-ray</button>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-mimic" style="--max: 1">
+          <h4>MIMIC-CXR</h4>
+          <div class="chart-axis" aria-hidden="true"><span>0</span><span>0.5</span><span>1.0</span></div>
+          <ol class="bars">
+            <li class="ours"><span>AdaOPD</span><span class="track"><i style="--v: 0.931"></i></span><span class="value">0.931</span></li>
+            <li><span>GKD</span><span class="track"><i style="--v: 0.919"></i></span><span class="value">0.919</span></li>
+            <li><span>CHORD</span><span class="track"><i style="--v: 0.913"></i></span><span class="value">0.913</span></li>
+            <li><span>Two-stage</span><span class="track"><i style="--v: 0.892"></i></span><span class="value">0.892</span></li>
+            <li><span>Offline KD</span><span class="track"><i style="--v: 0.841"></i></span><span class="value">0.841</span></li>
+            <li><span>Label SFT</span><span class="track"><i style="--v: 0.818"></i></span><span class="value">0.818</span></li>
+            <li><span>CHORD-&phi;</span><span class="track"><i style="--v: 0.742"></i></span><span class="value">0.742</span></li>
+            <li class="opd"><span>OPD</span><span class="track"><i style="--v: 0.726"></i></span><span class="value">0.726</span></li>
+          </ol>
+          <p class="reference">Reference scores &middot; Base student (Qwen3-VL-2B) 0.548 &middot; Teacher (UniRG-CXR-8B) 1.278</p>
+        </div>
+
+        <div class="panel" id="panel-iu" style="--max: 2">
+          <h4>IU X-ray</h4>
+          <div class="chart-axis" aria-hidden="true"><span>0</span><span>1.0</span><span>2.0</span></div>
+          <ol class="bars">
+            <li class="ours"><span>AdaOPD</span><span class="track"><i style="--v: 1.950"></i></span><span class="value">1.950</span></li>
+            <li><span>GKD</span><span class="track"><i style="--v: 1.892"></i></span><span class="value">1.892</span></li>
+            <li class="opd"><span>OPD</span><span class="track"><i style="--v: 1.749"></i></span><span class="value">1.749</span></li>
+            <li><span>CHORD-&phi;</span><span class="track"><i style="--v: 1.746"></i></span><span class="value">1.746</span></li>
+            <li><span>CHORD</span><span class="track"><i style="--v: 1.702"></i></span><span class="value">1.702</span></li>
+            <li><span>Two-stage</span><span class="track"><i style="--v: 1.563"></i></span><span class="value">1.563</span></li>
+            <li><span>Label SFT</span><span class="track"><i style="--v: 1.551"></i></span><span class="value">1.551</span></li>
+            <li><span>Offline KD</span><span class="track"><i style="--v: 1.441"></i></span><span class="value">1.441</span></li>
+          </ol>
+          <p class="reference">Reference scores &middot; Base student (Qwen3-VL-2B) 0.678 &middot; Teacher (UniRG-CXR-8B) 3.228</p>
+        </div>
+      </div>
+
+      <div class="split dynamics">
+        <figure class="card figure">
+          <img src="assets/fig/dynamics.png" width="1300" height="627" loading="lazy" alt="Top: the share of training rollouts at the length limit rises to nearly 100 percent early in all three OPD runs and stays near zero for AdaOPD. Bottom: AdaOPD's trade-off weight starts at one and decreases as the gap closes.">
+          <figcaption><a href="assets/fig/dynamics.png">View full figure</a></figcaption>
+        </figure>
+        <div>
+          <h3 class="subhead">Repetition during training</h3>
+          <ul class="points">
+            <li class="warm"><b>Standard OPD.</b> Nearly all rollouts hit the length limit early in all three runs.</li>
+            <li><b>AdaOPD.</b> Almost no rollouts hit the limit as the gap and SFT weight fall.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="kicker more">Beyond one teacher</p>
+      <div class="settings">
+        <div class="card setting">
+          <p class="number">0.920</p>
+          <h3>Two teachers</h3>
+          <p>Reports and VQA in one student: the best 1/RadCliQ on MIMIC-CXR, with VQA accuracy preserved.</p>
+        </div>
+        <div class="card setting">
+          <p class="number">0.916</p>
+          <h3>A new teacher</h3>
+          <p>Adds report generation to a VQA-trained student. Under OPD, every test report hits the length limit.</p>
+        </div>
+        <div class="card setting">
+          <p class="number">&mu; = 0</p>
+          <h3>A close teacher</h3>
+          <p>When the gap is already within the tolerance, AdaOPD trains exactly as OPD.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="citation" class="band">
+    <div class="wrap">
+      <h2>Citation</h2>
+      <div class="citation">
+<pre><code>@unpublished{wan2026adaopd,
+  title   = {AdaOPD: Mitigating Language-Style Gap in On-Policy Distillation
+             for Medical VLM Post-Training},
+  author  = {Wan, Cheng and Li, Chenjun and Chen, Haomiao and Saluja, Rachit and
+             Liu, Fengbei and Paetzold, Johannes C. and Zhao, Qingyu},
+  year    = {2026},
+  note    = {AdaOPD project page},
+  url     = {https://jornywan.github.io/AdaOPD/}
+}</code></pre>
+        <button class="copy" type="button" hidden>Copy BibTeX</button>
+        <span class="visually-hidden" id="copy-status" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap"><a href="https://github.com/JornyWan/AdaOPD">Website source on GitHub</a></div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
